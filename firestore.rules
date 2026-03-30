@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Helper functions
+    // ─────────────────────────────────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return request.auth.uid == uid;
+    }
+
+    // Check if the mother has sharing enabled
+    function isSharingEnabled(gardenCode) {
+      let gardenDoc = get(/databases/$(database)/documents/gardens/$(gardenCode));
+      let motherUid = gardenDoc.data.motherUid;
+      let motherDoc = get(/databases/$(database)/documents/users/$(motherUid));
+      return motherDoc.data.shareWeatherWithPartner == true;
+    }
+
+    // Check if the requesting user is the linked partner for this garden
+    function isLinkedPartner(gardenCode) {
+      let gardenDoc = get(/databases/$(database)/documents/gardens/$(gardenCode));
+      return gardenDoc.data.partnerUid == request.auth.uid;
+    }
+
+    // Check if the requesting user is the mother for this garden
+    function isGardenMother(gardenCode) {
+      let gardenDoc = get(/databases/$(database)/documents/gardens/$(gardenCode));
+      return gardenDoc.data.motherUid == request.auth.uid;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // /users/{uid}
+    // ─────────────────────────────────────────────────────────────────────────
+    match /users/{uid} {
+      // Users can only read and write their own profile
+      allow read, write: if isSignedIn() && isOwner(uid);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // /gardens/{gardenCode}
+    // ─────────────────────────────────────────────────────────────────────────
+    match /gardens/{gardenCode} {
+
+      // Mother can always read her own garden
+      allow read: if isSignedIn() && isGardenMother(gardenCode);
+
+      // Partner can read ONLY if mother has sharing enabled
+      // This is the core privacy enforcement rule
+      allow read: if isSignedIn()
+                  && isLinkedPartner(gardenCode)
+                  && isSharingEnabled(gardenCode);
+
+      // Only the mother can write to garden top-level doc
+      // (weather, moodScore, wateringActions)
+      allow write: if isSignedIn() && isGardenMother(gardenCode);
+
+      // ── Observations sub-collection ──────────────────────────────────────
+      match /observations/{date} {
+        // Mother can read her own observations
+        allow read: if isSignedIn() && isGardenMother(gardenCode);
+
+        // Partner can read observations ONLY if sharing is enabled
+        allow read: if isSignedIn()
+                    && isLinkedPartner(gardenCode)
+                    && isSharingEnabled(gardenCode);
+
+        // Only the partner can write observations
+        allow write: if isSignedIn() && isLinkedPartner(gardenCode);
+      }
+
+      // ── SOS events sub-collection ─────────────────────────────────────────
+      match /sos_events/{eventId} {
+        // Only the mother can create SOS events
+        allow create: if isSignedIn() && isGardenMother(gardenCode);
+
+        // No client-side reads or deletes — Cloud Functions handle processing
+        allow read, update, delete: if false;
+      }
+
+      // ── Missions sub-collection ───────────────────────────────────────────
+      match /missions/{missionId} {
+        // Partner can read and write missions
+        allow read, write: if isSignedIn() && isLinkedPartner(gardenCode);
+
+        // Mother can read missions if sharing is enabled
+        allow read: if isSignedIn()
+                    && isGardenMother(gardenCode)
+                    && isSharingEnabled(gardenCode);
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+name: bloom_together
+description: A dual-perspective postpartum mental health support app.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Firebase
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+  firebase_messaging: ^15.1.3
+  firebase_analytics: ^11.3.3
+
+  # State Management
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+  # Routing
+  go_router: ^14.2.7
+
+  # Local Storage
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # Sentiment Analysis (local only)
+  dart_sentiment: ^2.0.0
+
+  # Animations
+  lottie: ^3.1.2
+  flutter_animate: ^4.5.0
+
+  # SVG
+  flutter_svg: ^2.0.10+1
+
+  # UI Utilities
+  google_fonts: ^6.2.1
+  cached_network_image: ^3.3.1
+  smooth_page_indicator: ^1.2.0+3
+  flutter_staggered_animations: ^1.1.1
+  shimmer: ^3.0.0
+  cupertino_icons: ^1.0.6
+
+  # Audio Recording
+  record: ^5.1.1
+  audioplayers: ^6.0.0
+  path_provider: ^2.1.3
+  path: ^1.9.0
+
+  # PDF Export
+  pdf: ^3.11.0
+  printing: ^5.13.1
+
+  # Utils
+  uuid: ^4.4.2
+  intl: ^0.19.0
+  permission_handler: ^11.3.1
+  share_plus: ^9.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.11
+  riverpod_generator: ^2.4.3
+  custom_lint: ^0.6.4
+  riverpod_lint: ^2.3.13
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/lottie/
+    - assets/svg/
+    - assets/images/
+
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Regular.ttf
+        - asset: assets/fonts/Nunito-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-Light.ttf
+          weight: 300
