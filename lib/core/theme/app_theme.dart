@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   // Primary Palette
-  static const sageGreen = Color(0xFF8FBC8F);
+  static const sageGreen = Color(0xFFF1F8E9);
   static const sageGreenLight = Color(0xFFB8D4B8);
   static const sageGreenPale = Color(0xFFE8F5E8);
 
@@ -11,7 +11,7 @@ class AppColors {
   static const mutedBluLight = Color(0xFFADCAD9);
   static const mutedBluePale = Color(0xFFE3EEF4);
 
-  static const warmPeach = Color(0xFFFFB07C);
+  static const warmPeach = Color(0xFFFFF3E0);
   static const warmPeachLight = Color(0xFFFFCCA3);
   static const warmPeachPale = Color(0xFFFFF0E6);
 

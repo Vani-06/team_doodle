@@ -14,17 +14,21 @@ import '../../features/partner/observation_log_screen.dart';
 import '../../features/partner/education_hub_screen.dart';
 import '../../features/shared/seasons_board_screen.dart';
 import '../../features/shared/settings_screen.dart';
+import '../../features/shared/splash_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authNotifier = ref.watch(authNotifierProvider);
 
   return GoRouter(
-    initialLocation: '/onboarding',
+    initialLocation: '/splash',
     redirect: (context, state) {
       final isLoggedIn = authNotifier.value != null;
       final isLoading = authNotifier.isLoading;
+      final isSplash = state.matchedLocation == '/splash';
       final isAuthRoute = state.matchedLocation.startsWith('/auth') ||
           state.matchedLocation == '/onboarding';
+
+      if (isSplash) return null; // Allow splash screen regardless of auth state
 
       if (isLoading) return null;
 
@@ -38,6 +42,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/splash',
+        name: 'splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       // ── Auth ────────────────────────────────────────────────────────
       GoRoute(
         path: '/onboarding',
